@@ -1,6 +1,7 @@
 import math, secrets, time
 from collections import Counter
 from typing import Optional, Dict
+from core.fermat_strong import Fermat_Test_Strong
 
 class PollardsRho:
     # --- utilidades de coerción ---
