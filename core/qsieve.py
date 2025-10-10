@@ -21,10 +21,10 @@ def qs_heuristic_params(N: int) -> Tuple[int, int, int, float]:
         margin (float): tolerance used in the log-sieve threshold
 
     Notes:
-        - These are simple, robust defaults for teaching/demos on ~10–11 digit inputs.
+        - These are simple, robust defaults for teaching/demos on 10–11 digit inputs.
         - For larger inputs, MPQS/SIQS and large-prime variants are recommended.
     """
-    nbits = Integer(N).nbits()   # Sage's Integer is fine; accepts Python int
+    nbits = Integer(N).nbits()   
     lnN = flog(int(N))
     t = fsqrt(lnN * flog(lnN))
     B = int(fexp(0.5 * t))
@@ -32,7 +32,6 @@ def qs_heuristic_params(N: int) -> Tuple[int, int, int, float]:
     M = min(80 * B, 2_000_000)
     extra = max(20, B // 20)     
     margin = 1.5
-    # Tweak for very small/medium N to ensure enough candidates
     if nbits <= 40:
         B = max(B, 1000)
         M = max(M, 50_000)
@@ -58,7 +57,6 @@ def build_factor_base(N: int, B: int) -> Tuple[List[int], Optional[int]]:
     for p in prime_range(2, B+1):
         g = gcd(N, p)
         if 1 < g < N:
-            # Found a small divisor immediately
             return FB, g
         if kronecker(N, p) == 1:
             FB.append(int(p))
@@ -80,24 +78,23 @@ def sieve_round(
         N: integer being factored
         s: ceil(sqrt(N))
         FB: factor base primes
-        M: sieve semi-interval (t ∈ [-M, M])
+        M: sieve semi-interval (t in [-M, M])
         margin: tolerance for the log-threshold
         seen_t: set of t-values already used in previous rounds (to avoid duplicates)
 
     Returns:
         A list of complete B-smooth relations of the form:
-            (x, exps) where x^2 ≡ ∏ p_j^{exps_j} (mod N) and ∏ p_j^{exps_j} = |f(t)|
+            (x, exps) where x^2 ≡ product_j p_j^{exps_j} (mod N) and product_j p_j^{exps_j} = |f(t)|
         i.e., |f(t)| fully factors over FB.
     """
     size = 2*M + 1
     Acc: List[float] = [0.0] * size
     logp = [flog(p) for p in FB]
 
-    # Log-sieve marking: for each p, mark positions t ≡ r1, r2 (mod p)
     for (idx, p) in enumerate(FB):
         if p == 2:
             # Simple handling for p=2: mark every other t 
-            start = (-M) & 1  # first t with the same parity as -M
+            start = (-M) & 1 # first t with the same parity as -M
             for t in range(-M + start, M+1, 2):
                 Acc[t + M] += logp[idx]
             continue
@@ -310,24 +307,18 @@ def run_qs_batch(
         out.append((int(n), float(t1), "q-sieve"))
         if verbose:
             if _g is None:
-                print(f"[QS] N={n} time={t1:.3f}s factor=None")
+                print(f"[QS] N={n} time={t1:.5f}s factor=None")
             else:
-                print(f"[QS] N={n} time={t1:.3f}s factor={_g}")
+                print(f"[QS] N={n} time={t1:.5f}s factor={_g}")
     return out
 
-# ===========================
 # Examples
-# ===========================
 
-balanced_semiprimes = [
-    1886651267, 5715768431, 1039025131, 4104336581, 619110203,
-    659014541, 6961319641, 6341695421, 804619331,
-    1522605027922533360535618378132637429718068114961380688657908494580122963258952897654000350692006139  # RSA-100
-]
+balanced_semiprimes = [1886651267, 5715768431, 1039025131, 4104336581, 619110203, 659014541, 6961319641, 6341695421, 804619331]
 unbalanced_semiprimes = [1237289687, 3385509703, 1050674587, 580685689, 2106275797, 522153413, 4874873657, 3520969219, 4328460679, 2934504301]
 small_factors_mix = [24565, 2499, 12103, 60401, 86411, 112999, 199433, 460, 32799, 1694]
 
-results = run_qs_batch(balanced_semiprimes[:-1], time_limit=60, verbose=True) + \
+results = run_qs_batch(balanced_semiprimes, time_limit=60, verbose=True) + \
           run_qs_batch(unbalanced_semiprimes, time_limit=60, verbose=True) + \
           run_qs_batch(small_factors_mix, time_limit=30, verbose=True)
 

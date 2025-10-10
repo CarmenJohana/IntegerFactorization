@@ -1,5 +1,5 @@
 # ===========================
-# MPQS — Multiple-Polynomial Quadratic Sieve
+# MPQS — Multiple-Polynomial Quadratic Sieve 
 # ===========================
 # Collects B-smooth relations using many polynomials f(x) = (A x + B)^2 − N
 # over a factor base p =< B with (N|p) = +1. For each (A,B), we log-sieve
@@ -100,7 +100,6 @@ def mpqs_try_linear_algebra(
             X = (X * xi) % N
             for j in range(len(FB)):
                 E[j] += expsi[j]
-        # Parity must be zero across columns
         if any((e & 1) for e in E):
             continue
         Y = 1
@@ -121,8 +120,8 @@ def _nearest_rep_to_s(Bmod: int, A: int, s: int) -> int:
     """
     Representative of the residue class Bmod (mod A) closest to s.
 
-    We pick B = Bmod + k*A with k ≈ round((s - Bmod) / A) to keep |B - s| small,
-    which in turn keeps (A x + B)^2 - N small around x ≈ 0.
+    We pick B = Bmod + k*A with k approx round((s - Bmod) / A) to keep |B - s| small,
+    which in turn keeps (A x + B)^2 - N small around x approx 0.
     """
     A = int(A); s = int(s); Bmod = int(Bmod % A)
     k = Integer(round((s - Bmod) / A))
@@ -139,7 +138,7 @@ def mpqs_poly_stream(
     Infinite generator of MPQS polynomials (A, B, factors_of_A).
 
     Strategy:
-      - Build squarefree A from small FB primes (p ≥ 3), aiming at ~A_target.
+      - Build squarefree A from small FB primes (p >= 3), aiming at ~A_target.
       - Solve B via CRT so that B^2 ≡ N (mod A).
       - Shift B near s = ⌊√N⌋ (or ⌈√N⌉) to keep values small during sieving.
 
@@ -150,7 +149,7 @@ def mpqs_poly_stream(
           facs : tuple of primes dividing A
     """
     s = isqrt(N)
-    P = [p for p in FB if p >= 3]  # avoid 2 here (special-cased during trial division)
+    P = [p for p in FB if p >= 3] # avoid 2 here (special-cased during trial division)
     if not P:
         while True:
             yield (1, s, tuple())
@@ -184,10 +183,10 @@ def mpqs_poly_stream(
 
         # Compute B via CRT with residues +r_p (sufficient for an educational version)
         try:
-            rems   = [rmap[q] for q in facs]
+            rems = [rmap[q] for q in facs]
             moduli = facs
-            Bmod   = crt(rems, moduli)        # Sage's CRT
-            Bcoef  = _nearest_rep_to_s(Bmod, A, s)
+            Bmod = crt(rems, moduli)        
+            Bcoef = _nearest_rep_to_s(Bmod, A, s)
             yield (int(A), int(Bcoef), tuple(facs))
             produced += 1
             if produced >= seed_count:
@@ -214,7 +213,7 @@ def mpqs_sieve_one_poly(
     logp: List[float],
 ) -> List[Tuple[int, List[int]]]:
     """
-    Log-sieve over t ∈ [-M, M] for the polynomial f(t) = (A t + B)^2 − N,
+    Log-sieve over t in [-M, M] for the polynomial f(t) = (A t + B)^2 − N,
     then verify B-smooth candidates via trial division over the factor base.
 
     Args:
@@ -228,8 +227,8 @@ def mpqs_sieve_one_poly(
 
     Returns:
         List of complete B-smooth relations [(x, exps)], where:
-          x    = (A t + B) mod N,
-          exps = exponent vector over FB with |f(t)| = ∏ p_j^{exps_j}.
+          x = (A t + B) mod N,
+          exps = exponent vector over FB with |f(t)| = product_j p_j^{exps_j}.
     """
     size = 2 * M + 1
     Acc  = [0.0] * size
@@ -398,18 +397,14 @@ def run_mpqs_batch(
         out.append((int(n), float(t1), "mpqs"))
         if verbose:
             if _g is None:
-                print(f"[MPQS] N={n} time={t1:.3f}s factor=None")
+                print(f"[MPQS] N={n} time={t1:.5f}s factor=None")
             else:
-                print(f"[MPQS] N={n} time={t1:.3f}s factor={_g} cofactor={n // _g}")
+                print(f"[MPQS] N={n} time={t1:.5f}s factor={_g} cofactor={n // _g}")
     return out
 
-# ===========================
-# Example usage
-# ===========================
-balanced_semiprimes = [
-    1886651267, 5715768431, 1039025131, 4104336581, 619110203,
-    659014541, 6961319641, 6341695421, 804619331,
-]
+# Examples
+
+balanced_semiprimes = [1886651267, 5715768431, 1039025131, 4104336581, 619110203, 659014541, 6961319641, 6341695421, 804619331]
 unbalanced_semiprimes = [1237289687, 3385509703, 1050674587, 580685689, 2106275797, 522153413, 4874873657, 3520969219, 4328460679, 2934504301]
 small_factors_mix = [24565, 2499, 12103, 60401, 86411, 112999, 199433, 460, 32799, 1694]
 
