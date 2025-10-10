@@ -123,7 +123,6 @@ def sieve_round(
             continue
         if y < 0:
             y = -y  # absolute value; the sign is irrelevant for the product
-        # Log threshold
         if Acc[t + M] + margin < flog(int(y)):
             continue
         # Trial division over FB
@@ -256,7 +255,6 @@ def qs_factor(
 
     while len(relations) < required:
         rounds += 1
-        # Time limit check
         if time_limit is not None and (time.time() - t0) > time_limit:
             if verbose:
                 print(f"[QS] time_limit reached after {rounds} rounds; "
