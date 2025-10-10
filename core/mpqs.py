@@ -28,7 +28,7 @@ def mpqs_heuristic_params(N: int) -> Tuple[int, int, int, float, int]:
         We aim for A around A_target, built as a squarefree product of small FB primes.
     """
     lnN  = flog(int(N))
-    t    = fsqrt(lnN * flog(lnN))
+    t = fsqrt(lnN * flog(lnN))
     # Slightly larger base than a bare-bones QS:
     B = int(fexp(0.55 * t))
     B = max(300, min(B, 300_000))
