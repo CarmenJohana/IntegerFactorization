@@ -1,6 +1,7 @@
 # ===========================
-# Quadratic Sieve (QS) 
+# QS - Quadratic Sieve 
 # ===========================
+# SageMath implementation of a basic Quadratic Sieve (QS) algorithm.
 # Collects B-smooth relations via log-sieving, then solves a parity
 # system mod 2 to obtain a congruence of squares and extract a factor.
 

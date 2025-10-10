@@ -1,6 +1,7 @@
 # ===========================
 # MPQS — Multiple-Polynomial Quadratic Sieve 
 # ===========================
+# SageMath implementation of a basic Multiple-Polynomial Quadratic Sieve (MPQS) algorithm.
 # Collects B-smooth relations using many polynomials f(x) = (A x + B)^2 − N
 # over a factor base p =< B with (N|p) = +1. For each (A,B), we log-sieve
 # linear system over GF(2) to obtain a congruence of squares and extract a factor.
